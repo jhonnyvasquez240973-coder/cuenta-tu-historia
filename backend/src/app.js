@@ -5,6 +5,7 @@ import express from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
 import { ESTADOS, ESTADOS_EQUIPO, ESTADOS_SISTEMA, INDICADOR_ANALISIS } from './estados.js';
+import { crearRutasPanel } from './panel/rutas.js';
 import { esquemaEliminacion, esquemaHistoria, necesitaAyuda, porCampo } from './validacion.js';
 
 const huella = (t) => createHash('sha256').update(t).digest();
@@ -30,6 +31,16 @@ export function crearApp({ config, almacen, cola, webhook }) {
     res.set({ 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer' });
     next();
   });
+
+  // Panel de Producción: solo desde este mismo servidor (sin CORS) y con cuenta personal.
+  const panel = express.Router();
+  panel.use((_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
+  panel.use(express.json({ limit: '64kb' }), crearRutasPanel({ config, almacen, cola, webhook }));
+  app.use('/api/panel', panel);
+  app.use('/panel', (_req, res, next) => {
+    res.set('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
+    next();
+  }, express.static(config.panel));
 
   const api = express.Router();
   api.use(cors({ origin: config.origenes, methods: ['GET', 'POST', 'PATCH', 'DELETE'], allowedHeaders: ['Content-Type', 'Authorization'], maxAge: 86400 }));

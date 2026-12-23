@@ -11,6 +11,7 @@
     "dev": "node --watch --env-file-if-exists=.env src/index.js",
     "test": "node --test",
     "qr": "node --env-file-if-exists=.env scripts/generar-qr.js",
+    "crear-admin": "node --env-file-if-exists=.env scripts/crear-admin.js",
     "preparar": "node scripts/preparar-env.js"
   },
   "dependencies": {

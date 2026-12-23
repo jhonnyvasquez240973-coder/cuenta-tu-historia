@@ -4,6 +4,7 @@ El público de Levante el Alma escanea un QR, escribe su historia y la envía. E
 
 - `frontend/`: formulario (`index.html`), generador de QR (`qr.html`) y `config.js`. Se publica solo en GitHub Pages con cada push a `main`.
 - `backend/`: servidor Node.js + Express con base de datos SQLite (`backend/data/`).
+- `backend/panel/`: Panel de Producción. Lo entrega el backend en `/panel/`; no se publica en GitHub Pages.
 - `docs/contrato-historias-ia.md`: webhook y API para el panel.
 
 | | Dirección |
@@ -17,11 +18,7 @@ El público de Levante el Alma escanea un QR, escribe su historia y la envía. E
 2. Abre `iniciar-backend.bat`. La primera vez instala todo y crea `backend/.env`.
 3. Abre http://localhost:3000, envía una historia inventada y anota el código.
 4. Desde el celular, en el mismo Wi-Fi, abre la dirección `http://192.168.…:3000` que muestra la ventana. Si no carga, permite Node.js en el Firewall de Windows.
-5. Mira las historias desde PowerShell, con el `ADMIN_TOKEN` que está en `backend/.env`:
-
-```powershell
-Invoke-RestMethod http://localhost:3000/api/historias -Headers @{ Authorization = "Bearer TU_ADMIN_TOKEN" } | ConvertTo-Json -Depth 8
-```
+5. Abre http://localhost:3000/panel/ y entra con la cuenta que creaste al iniciar. La historia aparece sola en unos 15 segundos.
 
 Para activar la IA escribe `ANTHROPIC_API_KEY` en `backend/.env` y reinicia. Sin clave, o si la IA falla, la historia pasa igual a revisión humana con el indicador "Análisis pendiente / error".
 
@@ -33,6 +30,16 @@ GitHub Pages solo muestra el formulario: para recibir envíos, el backend necesi
 - **Uso real:** un hosting Node.js con disco persistente (sin él, las historias se pierden en cada reinicio), con las variables de `backend/.env.example` y respaldo de `backend/data/`.
 
 Luego escribe esa dirección en `API_BASE_URL` de `frontend/config.js` y haz push. Si el formulario cambia de dominio, agrégalo a `ALLOWED_ORIGINS`.
+
+## Panel de Producción
+
+Formulario, QR y panel usan el mismo backend y la misma base de datos: lo que se envía queda disponible en el panel sin copiarlo.
+
+- **Primera cuenta:** `iniciar-backend.bat` la pide la primera vez. A mano, desde `backend/`: `npm run crear-admin`. El mismo comando recupera el acceso si se olvida la clave.
+- **Demás cuentas:** se crean en el panel, sección Usuarios. Roles: administrador, productor, periodista y lector (no ve datos de contacto).
+- **QR:** la sección Enlaces y QR usa la dirección de `FORM_URL` en `backend/.env`.
+- **Pendiente (segunda etapa, oculto):** reportes en Excel y PDF, ajustes de la IA y textos legales.
+- El diseño viene de `panel-para-revisar.html`. `panel.js` es código compilado: el original de React no está en este repositorio.
 
 ## Código QR
 

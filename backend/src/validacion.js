@@ -60,4 +60,13 @@ export function porCampo(error) {
 
 // Muestra teléfonos de ayuda en la confirmación. Es una red simple de palabras, no un diagnóstico.
 const SENALES = /suicid|matarme|quitarme la vida|quiero morir|no quiero (seguir viviendo|vivir)|autolesi|me (pega|golpea|amenaza)|violencia intrafamiliar|abus\w* sexual|me viol/;
-export const necesitaAyuda = (t) => SENALES.test(t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase());
+const sinTildes = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+export const necesitaAyuda = (t) => SENALES.test(sinTildes(t));
+
+// Trozo del relato que activó la señal, para mostrarlo en la alerta del panel.
+export function fragmentoRiesgo(texto) {
+  const t = texto.normalize('NFC');
+  const m = SENALES.exec(sinTildes(t));
+  if (!m) return null;
+  return t.slice(Math.max(0, m.index - 60), m.index + m[0].length + 60).replace(/\s+/g, ' ').trim();
+}

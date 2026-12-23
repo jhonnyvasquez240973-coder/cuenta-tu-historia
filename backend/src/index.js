@@ -11,9 +11,11 @@ const servidor = app.listen(config.puerto, (error) => {
     process.exit(1);
   }
   console.log(`\nCuenta tu historia: backend listo\n  En este computador:  http://localhost:${config.puerto}`);
+  console.log(`  Panel de Producción: http://localhost:${config.puerto}/panel/`);
   for (const ip of Object.values(networkInterfaces()).flat()) {
     if (ip.family === 'IPv4' && !ip.internal) console.log(`  Celular, mismo Wi-Fi: http://${ip.address}:${config.puerto}`);
   }
+  if (!almacen.panel.hayUsuarios()) console.warn('  AVISO: el panel aún no tiene cuentas. Crea la primera con: npm run crear-admin');
   if (!config.tokenEquipo) console.warn('  AVISO: sin ADMIN_TOKEN no se pueden consultar las historias.');
   if (!process.env.ANTHROPIC_API_KEY) console.warn('  AVISO: sin ANTHROPIC_API_KEY, salvo que exista otra credencial, las historias pasan a revisión con "análisis pendiente / error".');
   if (!config.webhook.url) console.log('  Webhook de Historias IA sin configurar: los eventos quedan en espera.');

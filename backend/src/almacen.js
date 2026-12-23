@@ -3,7 +3,8 @@ import { randomInt, randomUUID } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { ESTADOS, INDICADOR_ANALISIS } from './estados.js';
-import { normalizarTelefono } from './validacion.js';
+import { crearDatosPanel, ESQUEMA_PANEL } from './panel/datos.js';
+import { fragmentoRiesgo, normalizarTelefono } from './validacion.js';
 
 // Sin 0/O, 1/I/L: el código se dicta y se copia a mano.
 const LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -64,7 +65,15 @@ export function abrirAlmacen(ruta) {
   if (ruta !== ':memory:') mkdirSync(path.dirname(ruta), { recursive: true });
   const db = new DatabaseSync(ruta);
   db.exec('PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000; PRAGMA secure_delete = ON;');
-  db.exec(ESQUEMA);
+  db.exec(ESQUEMA + ESQUEMA_PANEL);
+  // Columnas agregadas después de la primera versión: las bases ya creadas se actualizan solas.
+  for (const [tabla, columna] of [
+    ['historias', 'categorias TEXT'], ['historias', 'categorias_equipo INTEGER NOT NULL DEFAULT 0'],
+    ['eliminaciones', 'motivo TEXT'], ['eliminaciones', 'resuelta_en TEXT'], ['eliminaciones', 'resuelta_por TEXT'],
+  ]) {
+    if (!db.prepare('SELECT 1 FROM pragma_table_info(?) WHERE name = ?').get(tabla, columna.split(' ')[0])) db.exec(`ALTER TABLE ${tabla} ADD COLUMN ${columna}`);
+  }
+  db.exec("UPDATE historias SET categorias = json_extract(analisis, '$.categorias') WHERE categorias IS NULL AND analisis IS NOT NULL");
 
   const q = (sql) => db.prepare(sql);
   const ahora = () => new Date().toISOString();
@@ -98,7 +107,21 @@ export function abrirAlmacen(ruta) {
     }
   }
 
+  const alertar = (codigo, tipo, origen, fragmento) =>
+    q('INSERT INTO alertas (id, codigo, tipo, origen, fragmento, creado_en) VALUES (?, ?, ?, ?, ?, ?)').run(randomUUID(), codigo, tipo, origen, fragmento, ahora());
+
+  const borrar = (codigo, autor = null) => tx(() => {
+    if (!q('DELETE FROM historias WHERE codigo = ?').run(codigo).changes) return false;
+    for (const tabla of ['cambios', 'eventos', 'observaciones', 'alertas']) q(`DELETE FROM ${tabla} WHERE codigo = ?`).run(codigo);
+    const { changes } = q(`UPDATE eliminaciones SET estado = 'resuelta', contacto = NULL, resuelta_en = ?, resuelta_por = ? WHERE codigo = ? AND estado = 'pendiente'`)
+      .run(ahora(), autor, codigo);
+    if (!changes) q(`INSERT INTO eliminaciones (codigo, coincide, estado, creado_en, resuelta_en, resuelta_por) VALUES (?, 1, 'resuelta', ?, ?, ?)`).run(codigo, ahora(), ahora(), autor);
+    evento('historia.eliminada', codigo);
+    return true;
+  });
+
   return {
+    panel: crearDatosPanel({ db, q, tx, ahora, fila, borrar }),
     cerrar: () => db.close(),
 
     // Recibida → Pendiente de análisis. Repetir el mismo envioId devuelve la historia ya guardada.
@@ -114,6 +137,8 @@ export function abrirAlmacen(ruta) {
           d.textoLegalVersion, t, t, t);
       q(`INSERT INTO cambios (codigo, de, a, autor, creado_en) VALUES (?, NULL, 'recibida', 'sistema', ?)`).run(codigo, t);
       mover(codigo, 'pendiente_analisis', 'sistema');
+      const riesgo = fragmentoRiesgo(`${d.titulo}. ${d.relato}`);
+      if (riesgo) alertar(codigo, 'riesgo', 'reglas', riesgo);
       evento('historia.recibida', codigo);
       return { nueva: true, historia: presentar(fila(codigo)) };
     }),
@@ -158,6 +183,10 @@ export function abrirAlmacen(ruta) {
       if (!f) return;
       q(`UPDATE historias SET analisis_estado = 'listo', analisis_error = NULL, analisis = ?, puntaje = ?, analizada_en = ?, actualizada_en = ? WHERE codigo = ?`)
         .run(JSON.stringify(resultado), resultado.puntaje, ahora(), ahora(), codigo);
+      if (!f.categorias_equipo) q('UPDATE historias SET categorias = ? WHERE codigo = ?').run(JSON.stringify(resultado.categorias ?? []), codigo);
+      // La alerta del último análisis reemplaza a la anterior si nadie la había atendido.
+      q("DELETE FROM alertas WHERE codigo = ? AND origen = 'ia' AND atendida_en IS NULL").run(codigo);
+      if (resultado.alerta) alertar(codigo, 'ia', 'ia', resultado.alerta);
       if (f.estado === 'pendiente_analisis') {
         mover(codigo, 'analizada_ia', 'ia');
         mover(codigo, 'pendiente_revision', 'sistema');
@@ -185,15 +214,7 @@ export function abrirAlmacen(ruta) {
     eliminaciones: () =>
       q('SELECT id, codigo, contacto, coincide, estado, creado_en AS creadoEn FROM eliminaciones ORDER BY id DESC').all()
         .map((e) => ({ ...e, coincide: !!e.coincide })),
-    borrar: (codigo) => tx(() => {
-      if (!q('DELETE FROM historias WHERE codigo = ?').run(codigo).changes) return false;
-      q('DELETE FROM cambios WHERE codigo = ?').run(codigo);
-      q('DELETE FROM eventos WHERE codigo = ?').run(codigo);
-      const { changes } = q(`UPDATE eliminaciones SET estado = 'resuelta', contacto = NULL WHERE codigo = ?`).run(codigo);
-      if (!changes) q(`INSERT INTO eliminaciones (codigo, coincide, estado, creado_en) VALUES (?, 1, 'resuelta', ?)`).run(codigo, ahora());
-      evento('historia.eliminada', codigo);
-      return true;
-    }),
+    borrar,
 
     // ---------- Cola de salida del webhook ----------
     eventosListos: () => q('SELECT * FROM eventos WHERE proximo <= ? ORDER BY creado_en, rowid LIMIT 50').all(Date.now()),

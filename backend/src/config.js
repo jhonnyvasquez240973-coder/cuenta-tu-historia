@@ -19,8 +19,11 @@ export function leerConfig(env = process.env) {
     // "loopback" cubre un túnel local (cloudflared). En un hosting con proxy, pon la cantidad de saltos: 1.
     proxy: /^\d+$/.test(env.TRUST_PROXY || '') ? Number(env.TRUST_PROXY) : env.TRUST_PROXY || 'loopback',
     limiteEnvios: entero(env.LIMITE_ENVIOS_10MIN, 60),
-    ia: { modelo: env.IA_MODELO || 'claude-opus-5-6', esperaMs: entero(env.IA_TIMEOUT_MS, 60000) },
+    // Dirección pública del formulario: es la que llevan los QR del panel.
+    formulario: /^https?:\/\/[^/\s]+/.test(env.FORM_URL?.trim() ?? '') ? env.FORM_URL.trim() : '',
+    ia: { activa: !!(env.ANTHROPIC_API_KEY?.trim() || env.ANTHROPIC_AUTH_TOKEN?.trim()), modelo: env.IA_MODELO || 'claude-opus-5-6', esperaMs: entero(env.IA_TIMEOUT_MS, 60000) },
     webhook: { url: env.HISTORIAS_IA_WEBHOOK_URL?.trim() || '', secreto: env.HISTORIAS_IA_WEBHOOK_SECRET?.trim() || '' },
     frontend: path.resolve(raiz, '../frontend'),
+    panel: path.resolve(raiz, 'panel'),
   };
 }

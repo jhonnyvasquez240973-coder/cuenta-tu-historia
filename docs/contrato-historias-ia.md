@@ -1,5 +1,7 @@
 # Contrato con el panel "Historias IA"
 
+> El Panel de Producción incluido en `/panel/` no necesita este contrato: lee la misma base de datos. Úsalo solo para conectar otro sistema.
+
 El panel puede enterarse de las historias de dos formas: recibiendo eventos (webhook) o consultando la API.
 
 ## 1. Webhook (backend → panel)

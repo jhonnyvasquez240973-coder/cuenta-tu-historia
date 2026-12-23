@@ -28,6 +28,7 @@ if not exist node_modules (
 )
 
 node scripts/preparar-env.js
+node --env-file-if-exists=.env scripts/crear-admin.js --inicial
 echo Para detener el servidor: Ctrl + C
 call npm start
 pause
