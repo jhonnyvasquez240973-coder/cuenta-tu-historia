@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#04060d">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="estilos.css">
+<meta name="robots" content="noindex">
+<title>Código QR | Cuéntanos tu historia | Levante el Alma</title>
+<script src="vendor/qrcode.js" defer></script>
+<script src="qr.js" defer></script>
+</head>
+<body>
+<div class="mx-auto flex min-h-dvh max-w-6xl flex-col px-4 py-5 sm:px-6">
+<main class="flex-1">
+<div class="mx-auto max-w-xl py-6">
+<p class="font-titulo text-base font-extrabold">Levante el Alma</p>
+<h1 class="mt-3 font-titulo text-3xl leading-tight font-black sm:text-4xl">Código QR del formulario</h1>
+<form id="datos" class="mt-6 grid gap-5" novalidate>
+<div><label for="url" class="mb-1.5 block font-semibold">Dirección del formulario</label><input class="control" id="url" type="url" autocomplete="off"></div>
+<div><label for="campana" class="mb-1.5 block font-semibold">Campaña (opcional)</label><input class="control" id="campana" maxlength="60" autocomplete="off" placeholder="Ejemplo: estreno-marzo" aria-describedby="campana-ayuda"><p id="campana-ayuda" class="mt-1.5 text-sm opacity-80">Queda guardada con cada historia que llegue desde este código.</p></div>
+</form>
+<section class="mt-6 grid gap-5 rounded-2xl bg-noche-3 p-5">
+<img id="vista" class="w-full rounded-xl bg-white" alt="Vista previa del código QR">
+<p id="destino" class="text-base text-claro-noche" aria-live="polite"></p>
+<div class="grid gap-3 sm:grid-cols-2">
+<button id="png" type="button" class="primario">Descargar PNG</button>
+<button id="svg" type="button" class="secundario">Descargar SVG</button>
+</div>
+</section>
+</div>
+</main>
+</div>
+</body>
+</html>

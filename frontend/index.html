@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#04060d">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="estilos.css">
+<title>Cuéntanos tu historia | Levante el Alma</title>
+<script src="config.js" defer></script>
+<script src="regiones.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<div class="mx-auto flex min-h-dvh max-w-6xl flex-col px-4 py-5 sm:px-6">
+<p id="franja-prueba" hidden class="mb-5 rounded-xl bg-coral px-4 py-2.5 text-center text-base font-bold text-[#1a0905]">Versión de prueba. No envíes historias reales.</p>
+<noscript><p class="py-20 text-center">Activa JavaScript en tu navegador para contarnos tu historia.</p></noscript>
+<main class="flex-1">
+
+<div id="vista-formulario" hidden class="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
+<header class="lg:sticky lg:top-10 lg:self-start">
+<p class="font-titulo text-base font-extrabold">Levante el Alma</p>
+<h1 class="mt-3 font-titulo text-[clamp(2.3rem,9vw,3.9rem)] leading-[1.02] font-black tracking-tight uppercase lg:mt-8">Cuéntanos tu <span class="text-coral">historia</span></h1>
+<p class="mt-4 max-w-[38ch] text-lg text-claro-noche">¿Alguien te tendió la mano? ¿Ayudaste o defendiste a otra persona? Escríbelo con tus palabras y el equipo del programa lo leerá.</p>
+</header>
+<form id="formulario" novalidate class="grid gap-10">
+<div id="resumen-errores" hidden tabindex="-1" role="alert" class="rounded-2xl border-2 border-(--error) bg-noche-2 p-4">
+<p class="font-bold"></p>
+<ul class="mt-2 grid gap-1"></ul>
+</div>
+
+<section class="grid gap-5">
+<h2 class="font-titulo text-2xl font-extrabold">Tu historia</h2>
+<div><label for="titulo" class="mb-1.5 block font-semibold">Ponle un título</label><input class="control" id="titulo" name="titulo" maxlength="120" placeholder="Ejemplo: El día que mi vecina me ayudó"></div>
+<div><label for="relato" class="mb-1.5 block font-semibold">¿Qué pasó?</label><textarea class="control min-h-52 resize-y" id="relato" name="relato" rows="8" maxlength="10000" aria-describedby="relato-ayuda"></textarea><p id="relato-ayuda" class="mt-1.5 text-sm opacity-80">Cuenta cuándo y dónde fue, quiénes participaron y cómo terminó.</p></div>
+<fieldset data-campo="rol">
+<legend class="mb-1.5 font-semibold">¿Cómo participaste?</legend>
+<div class="grid gap-3 sm:grid-cols-2">
+<label class="opcion"><input type="radio" name="rol" value="protagonista">Me pasó a mí</label>
+<label class="opcion"><input type="radio" name="rol" value="testigo">Lo vi o me lo contaron</label>
+</div>
+</fieldset>
+</section>
+
+<section class="grid gap-5">
+<h2 class="font-titulo text-2xl font-extrabold">Cómo te contactamos</h2>
+<div class="grid gap-5 sm:grid-cols-2">
+<div><label for="nombre" class="mb-1.5 block font-semibold">Nombre</label><input class="control" id="nombre" name="nombre" autocomplete="given-name" maxlength="60"></div>
+<div><label for="apellido" class="mb-1.5 block font-semibold">Apellido</label><input class="control" id="apellido" name="apellido" autocomplete="family-name" maxlength="80"></div>
+<div><label for="telefono" class="mb-1.5 block font-semibold">Teléfono</label><input class="control" id="telefono" name="telefono" type="tel" autocomplete="tel" placeholder="9 1234 5678" maxlength="25"></div>
+<div><label for="correo" class="mb-1.5 block font-semibold">Correo</label><input class="control" id="correo" name="correo" type="email" autocomplete="email" maxlength="160"></div>
+<div><label for="region" class="mb-1.5 block font-semibold">Región</label><select class="control" id="region" name="region"><option value="">Elige tu región</option></select></div>
+<div><label for="comuna" class="mb-1.5 block font-semibold">Comuna</label><select class="control" id="comuna" name="comuna" disabled><option value="">Primero elige la región</option></select></div>
+</div>
+</section>
+
+<section class="grid gap-5">
+<h2 class="font-titulo text-2xl font-extrabold">Uso de tus datos</h2>
+<div id="texto-legal" tabindex="0" role="region" aria-label="Aviso sobre el uso de tus datos" class="max-h-64 overflow-y-auto rounded-2xl bg-noche-2 p-4 text-base whitespace-pre-line"></div>
+<div class="grid gap-3">
+<div data-campo="mayorEdad"><label class="opcion"><input type="checkbox" name="mayorEdad">Tengo 18 años o más</label></div>
+<div data-campo="acepta"><label class="opcion"><input type="checkbox" name="acepta">Leí el aviso y acepto que usen mis datos y mi texto para esto</label></div>
+<p class="text-base text-claro-noche">Si tienes menos de 18 años, pide a una persona adulta responsable que nos escriba.</p>
+</div>
+</section>
+
+<div><button id="enviar" class="primario w-full text-lg">Enviar mi historia</button></div>
+</form>
+</div>
+
+<div id="vista-gracias" hidden class="mx-auto max-w-2xl py-6">
+<h1 tabindex="-1" class="font-titulo text-[clamp(2rem,8vw,3.2rem)] leading-[1.05] font-black outline-none">Gracias por <span class="text-coral">contarnos</span></h1>
+<p class="mt-4 text-lg">Recibimos tu historia y el equipo del programa la leerá. Si necesita saber más, te contactará. Enviarla no asegura que salga en televisión.</p>
+<section id="ayuda" hidden class="mt-6 rounded-2xl bg-white p-5 text-tinta">
+<h2 class="text-xl font-bold">Si tú u otra persona necesita ayuda ahora</h2>
+<ul class="mt-3 grid gap-2">
+<li class="flex items-center gap-3"><a class="flex min-h-11 w-20 flex-none items-center text-xl font-extrabold text-azul underline" href="tel:*4141">*4141</a><span>Prevención del suicidio, gratis desde celulares</span></li>
+<li class="flex items-center gap-3"><a class="flex min-h-11 w-20 flex-none items-center text-xl font-extrabold text-azul underline" href="tel:131">131</a><span>Ambulancia</span></li>
+<li class="flex items-center gap-3"><a class="flex min-h-11 w-20 flex-none items-center text-xl font-extrabold text-azul underline" href="tel:133">133</a><span>Carabineros</span></li>
+<li class="flex items-center gap-3"><a class="flex min-h-11 w-20 flex-none items-center text-xl font-extrabold text-azul underline" href="tel:1455">1455</a><span>Orientación por violencia contra la mujer</span></li>
+<li class="flex items-center gap-3"><a class="flex min-h-11 w-20 flex-none items-center text-xl font-extrabold text-azul underline" href="tel:147">147</a><span>Ayuda para niños, niñas y adolescentes</span></li>
+</ul>
+<p class="mt-3">Este formulario no es un canal de emergencia y no se revisa de inmediato.</p>
+</section>
+<section class="mt-6 rounded-2xl bg-noche-3 p-5">
+<h2 class="font-semibold">Guarda este código</h2>
+<p id="codigo" class="my-2 font-titulo text-3xl font-extrabold tracking-wide"></p>
+<p class="text-claro-noche">Lo necesitas si más adelante quieres pedir que borremos tus datos.</p>
+<button id="copiar" type="button" class="secundario mt-4"><span aria-live="polite">Copiar código</span></button>
+</section>
+<button id="otra" type="button" class="mt-6 min-h-11 underline underline-offset-4">Contar otra historia</button>
+</div>
+
+<div id="vista-eliminar" hidden class="mx-auto max-w-xl py-6">
+<h1 class="font-titulo text-3xl leading-tight font-black sm:text-4xl">Pedir que borren mis datos</h1>
+<div id="eliminar-ok" hidden role="status" class="mt-6 rounded-2xl bg-noche-3 p-5">
+<p class="text-xl font-bold">Recibimos tu solicitud</p>
+<p class="mt-2">Si los datos coinciden con una historia, el equipo la revisará y borrará el relato y tus datos de contacto.</p>
+</div>
+<form id="form-eliminar" class="mt-4 grid gap-5">
+<p class="text-claro-noche">Usa el código que te mostramos al enviar tu historia y el correo o teléfono que escribiste.</p>
+<div><label for="codigo-eliminar" class="mb-1.5 block font-semibold">Código de tu historia</label><input class="control uppercase" id="codigo-eliminar" name="codigo" required minlength="4" maxlength="30" placeholder="LEA-XXXX-XXXX" autocomplete="off" autocapitalize="characters"></div>
+<div><label for="contacto" class="mb-1.5 block font-semibold">Tu correo o teléfono</label><input class="control" id="contacto" name="contacto" required minlength="5" maxlength="160" autocomplete="email"></div>
+<p id="error-eliminar" hidden role="alert" class="font-semibold text-(--error)"></p>
+<button class="primario">Enviar solicitud</button>
+</form>
+</div>
+
+</main>
+<footer class="mt-12 flex flex-wrap gap-x-6 gap-y-2 border-t border-noche-3 pt-4 text-base text-claro-noche">
+<span>Levante el Alma, Chilevisión</span>
+<a id="enlace-pie" class="underline underline-offset-4 hover:text-white" href="#eliminar">Pedir que borren mis datos</a>
+</footer>
+</div>
+</body>
+</html>
