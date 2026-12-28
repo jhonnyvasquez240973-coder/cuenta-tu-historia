@@ -10,6 +10,7 @@ El público de Levante el Alma escanea un QR, escribe su historia y la envía. E
 | | Dirección |
 |---|---|
 | Formulario | https://jhonnyvasquez240973-coder.github.io/cuenta-tu-historia/formulario-cuenta-tu-historia.html |
+| Panel de demostración | https://jhonnyvasquez240973-coder.github.io/cuenta-tu-historia/panel-historias.html |
 | Generador de QR | https://jhonnyvasquez240973-coder.github.io/cuenta-tu-historia/qr.html |
 
 ## Probar en tu computador (Windows)
@@ -30,6 +31,10 @@ GitHub Pages solo muestra el formulario: para recibir envíos, el backend necesi
 - **Uso real:** un hosting Node.js con disco persistente (sin él, las historias se pierden en cada reinicio), con las variables de `backend/.env.example` y respaldo de `backend/data/`.
 
 Luego escribe esa dirección en `API_BASE_URL` de `frontend/config.js` y haz push. Si el formulario cambia de dominio, agrégalo a `ALLOWED_ORIGINS`.
+
+## Demostración en GitHub Pages
+
+Mientras `API_BASE_URL` esté vacía y `MODO_PRUEBA` sea `true`, el formulario publicado guarda los envíos en el navegador y `panel-historias.html` los recoge. Solo funciona con ambas páginas en el mismo navegador del mismo equipo: un envío desde el celular no llega al panel del computador. No pide clave y no tiene datos reales. Al escribir `API_BASE_URL`, los envíos van al backend y se ven en su `/panel/`, no en esta página.
 
 ## Panel de Producción
 
