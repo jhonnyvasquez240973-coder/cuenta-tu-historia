@@ -3,9 +3,10 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import QRCode from 'qrcode';
+import { direccionFormulario } from '../src/config.js';
 import { normalizarCampana } from '../src/validacion.js';
 
-const base = process.env.FORM_URL;
+const base = direccionFormulario(process.env.FORM_URL);
 if (!base) {
   console.error('Falta FORM_URL en backend/.env (dirección pública del formulario).');
   process.exit(1);

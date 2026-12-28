@@ -60,6 +60,7 @@ test('lo enviado desde el formulario del QR llega al panel con su campaña y se 
   assert.equal(lista.filas[0].canal, 'estreno-marzo');
   assert.equal(lista.filas[0].telefono, '+56912345678');
   assert.deepEqual((await p.pedir('GET', '/campanas')).body, ['estreno-marzo']);
+  assert.deepEqual((await p.pedir('GET', '/enlaces')).body, { base: 'https://ejemplo.github.io/f/formulario-cuenta-tu-historia.html', local: false });
 
   let f = (await p.pedir('GET', `/historias/${codigo}`)).body;
   assert.equal(f.estado, 'pendiente_revision');

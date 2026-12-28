@@ -1,6 +1,7 @@
 import express from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
+import { PAGINA_FORMULARIO } from '../config.js';
 import { CATEGORIAS, ESTADOS, ESTADOS_EQUIPO, ESTADOS_SISTEMA } from '../estados.js';
 import { porCampo } from '../validacion.js';
 import { cifrarClave, claveCorrecta, claveTemporal, huellaToken, nuevoToken } from './claves.js';
@@ -198,7 +199,7 @@ export function crearRutasPanel({ config, almacen, cola, webhook }) {
 
   // ---------- Enlaces ----------
   r.get('/enlaces', (req, res) => {
-    const base = config.formulario || `${req.protocol}://${req.get('host')}/`;
+    const base = config.formulario || `${req.protocol}://${req.get('host')}/${PAGINA_FORMULARIO}`;
     const { hostname } = new URL(base);
     res.json({ base, local: /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(hostname) });
   });

@@ -2,14 +2,14 @@
 
 El público de Levante el Alma escanea un QR, escribe su historia y la envía. El backend la guarda con un código, la IA la analiza y el equipo decide. Solo texto: no se reciben fotos ni videos.
 
-- `frontend/`: formulario (`index.html`), generador de QR (`qr.html`) y `config.js`. Se publica solo en GitHub Pages con cada push a `main`.
+- `frontend/`: formulario (`formulario-cuenta-tu-historia.html`, con la marca en `marca-chv.css`; `index.html` solo redirige a él), generador de QR (`qr.html`) y `config.js`. Se publica solo en GitHub Pages con cada push a `main`.
 - `backend/`: servidor Node.js + Express con base de datos SQLite (`backend/data/`).
 - `backend/panel/`: Panel de Producción. Lo entrega el backend en `/panel/`; no se publica en GitHub Pages.
 - `docs/contrato-historias-ia.md`: webhook y API para el panel.
 
 | | Dirección |
 |---|---|
-| Formulario | https://jhonnyvasquez240973-coder.github.io/cuenta-tu-historia/ |
+| Formulario | https://jhonnyvasquez240973-coder.github.io/cuenta-tu-historia/formulario-cuenta-tu-historia.html |
 | Generador de QR | https://jhonnyvasquez240973-coder.github.io/cuenta-tu-historia/qr.html |
 
 ## Probar en tu computador (Windows)

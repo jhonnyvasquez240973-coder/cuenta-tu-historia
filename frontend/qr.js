@@ -7,7 +7,7 @@
   const slug = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
     .replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
 
-  $('url').value = new URL('./', location.href).href.split(/[?#]/)[0];
+  $('url').value = new URL('formulario-cuenta-tu-historia.html', location.href.split(/[?#]/)[0]).href;
 
   function dibujar() {
     actual = null;

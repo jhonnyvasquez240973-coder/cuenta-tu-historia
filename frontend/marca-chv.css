@@ -1,0 +1,19 @@
+/* Marca Chilevisión para el formulario. Se carga después de estilos.css, que conserva el diseño base y lo comparte con qr.html. */
+:root {
+  --color-noche: #06142f;
+  --color-noche-2: #0a1d42;
+  --color-noche-3: #1b3769;
+  --color-borde-noche: #7f98cc;
+  --color-claro-noche: #c2cfe9;
+  --color-coral: #ff1a6a; /* rosado del logo */
+  --text-sm: 1rem;
+}
+body {
+  background: radial-gradient(80vw 75vh at 90% 100%, #0e3a81, transparent), radial-gradient(45vw 40vh at 0% 0%, #33163f, transparent), var(--color-noche);
+  background-attachment: fixed;
+}
+#logo-chv { width: auto; height: 36px; margin-bottom: 1.5rem; align-self: flex-start; }
+.control::placeholder { color: #a3b4d6; }
+.control:focus-visible:not([aria-invalid=true]) { border-color: var(--color-coral); }
+select.control { padding-left: 10px; }
+@media (min-width: 64rem) { #logo-chv { height: 48px; } }
