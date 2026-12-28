@@ -5,6 +5,13 @@ window.CONFIG = {
   // En GitHub Pages SIEMPRE hay que escribirla: Pages solo aloja archivos, no recibe envíos.
   API_BASE_URL: '',
 
+  // Buzón de pruebas (supabase/buzon-de-pruebas.sql): lleva los envíos al panel de demostración desde cualquier equipo.
+  // Solo se usa si API_BASE_URL está vacía y MODO_PRUEBA es true. Vacío = los envíos quedan en el mismo navegador.
+  // BUZON_CLAVE_PUBLICA es la clave "publishable" (o "anon"): está hecha para ser pública.
+  // Nunca escribas aquí la clave "secret" / "service_role" ni la clave del panel.
+  BUZON_URL: '',
+  BUZON_CLAVE_PUBLICA: '',
+
   // true muestra la franja "Versión de prueba. No envíes historias reales."
   MODO_PRUEBA: true,
 

@@ -36,6 +36,15 @@ Luego escribe esa dirección en `API_BASE_URL` de `frontend/config.js` y haz pus
 
 Mientras `API_BASE_URL` esté vacía y `MODO_PRUEBA` sea `true`, el formulario publicado guarda los envíos en el navegador y `panel-historias.html` los recoge. Solo funciona con ambas páginas en el mismo navegador del mismo equipo: un envío desde el celular no llega al panel del computador. No pide clave y no tiene datos reales. Al escribir `API_BASE_URL`, los envíos van al backend y se ven en su `/panel/`, no en esta página.
 
+### Buzón de pruebas (celular → panel en otro equipo)
+
+1. Crea un proyecto gratuito en [Supabase](https://supabase.com).
+2. En **SQL Editor** ejecuta `supabase/buzon-de-pruebas.sql` y guarda la clave del panel que muestra.
+3. Escribe `BUZON_URL` (`https://….supabase.co`) y `BUZON_CLAVE_PUBLICA` (clave *publishable* o *anon*) en `frontend/config.js`.
+4. En `panel-historias.html` presiona **Conectar** y pega la clave.
+
+El formulario solo puede dejar mensajes; leerlos exige la clave. Los mensajes se eliminan del buzón a los 30 días. Los cambios hechos en el panel (estados, observaciones, borrados) quedan solo en ese navegador. Es para datos inventados: las historias reales van al backend.
+
 ## Panel de Producción
 
 Formulario, QR y panel usan el mismo backend y la misma base de datos: lo que se envía queda disponible en el panel sin copiarlo.

@@ -8,6 +8,8 @@
   const SIN_BACKEND = !API && location.hostname.endsWith('.github.io');
   // Demostración: sin backend y en modo de prueba, el envío queda en este navegador y lo recoge panel-historias.html.
   const DEMO = SIN_BACKEND && CFG.MODO_PRUEBA;
+  // Con el buzón de pruebas configurado, el envío llega a ese panel desde cualquier equipo.
+  const BUZON = DEMO ? String(CFG.BUZON_URL || '').trim().replace(/\/+$/, '') : '';
   const ESPERA_MS = 30000;
   const MAX_RELATO = 10000;
   const AYUDA_RELATO = $('relato-ayuda').textContent;
@@ -113,7 +115,7 @@
   }
 
   // ---------- Demostración ----------
-  function guardarDemo(ruta, d) {
+  async function guardarDemo(ruta, d) {
     const letras = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
     const azar = [...crypto.getRandomValues(new Uint8Array(8))].map((n) => letras[n % letras.length]).join('');
     const esHistoria = ruta === '/api/historias';
@@ -121,6 +123,9 @@
     const entrada = esHistoria
       ? { tipo: 'historia', codigo, historia: { ...d, correo: d.correo.toLowerCase(), canal: canalDemo(d.campana) }, consentimiento: { version: d.textoLegalVersion, aprobado: false } }
       : { tipo: 'eliminacion', codigo, contacto: d.contacto.trim() };
+    if (BUZON) {
+      return enviarJson(`${BUZON}/rest/v1/rpc/buzon_enviar`, { envio: esHistoria ? d.envioId : uuid(), datos: entrada }, { apikey: CFG.BUZON_CLAVE_PUBLICA });
+    }
     try {
       localStorage.setItem(`lea-demo:entrada:${esHistoria ? d.envioId : `${codigo}-${Date.now()}`}`, JSON.stringify({ ...entrada, creadoEn: new Date().toISOString() }));
     } catch {
@@ -138,13 +143,17 @@
     if (SIN_BACKEND) {
       throw { error: 'El envío todavía no está conectado: falta escribir la URL del backend en config.js. Tu texto sigue aquí.' };
     }
+    return enviarJson(API + ruta, datos);
+  }
+
+  async function enviarJson(url, datos, cabeceras = {}) {
     const corte = new AbortController();
     const reloj = setTimeout(() => corte.abort(), ESPERA_MS);
     let r, cuerpo;
     try {
-      r = await fetch(API + ruta, {
+      r = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...cabeceras },
         body: JSON.stringify(datos),
         signal: corte.signal,
       });
@@ -266,9 +275,9 @@
 
   $('franja-prueba').hidden = !CFG.MODO_PRUEBA;
   if (DEMO) {
-    $('franja-prueba').textContent = 'Demostración: lo que envíes queda solo en este navegador. Usa datos inventados.';
+    if (!BUZON) $('franja-prueba').textContent = 'Demostración: lo que envíes queda solo en este navegador. Usa datos inventados.';
     for (const e of document.querySelectorAll('[data-real]')) e.hidden = true;
-    for (const e of document.querySelectorAll('[data-demo]')) e.hidden = false;
+    for (const e of document.querySelectorAll(BUZON ? '[data-buzon]' : '[data-demo]')) e.hidden = false;
   }
   $('texto-legal').textContent = CFG.TEXTO_LEGAL;
   cargarComunas();
