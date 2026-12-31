@@ -7,7 +7,9 @@
   const slug = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
     .replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
 
-  $('url').value = new URL('formulario-cuenta-tu-historia.html', location.href.split(/[?#]/)[0]).href;
+  // En GitHub Pages el QR va sin ".html": con esa terminación, un celular descargaba el formulario en vez de abrirlo.
+  const PAGINA = `formulario-cuenta-tu-historia${location.hostname.endsWith('.github.io') ? '' : '.html'}`;
+  $('url').value = new URL(PAGINA, location.href.split(/[?#]/)[0]).href;
 
   function dibujar() {
     actual = null;
