@@ -9,7 +9,8 @@ El público de Levante el Alma escanea un QR, escribe su historia y la envía. E
 
 | | Dirección |
 |---|---|
-| Formulario | https://jhonnyvasquez240973-coder.github.io/cuenta-tu-historia/formulario-cuenta-tu-historia.html |
+| Formulario | https://jhonnyvasquez240973-coder.github.io/cuenta-tu-historia/formulario-cuenta-tu-historia |
+| Código QR listo para usar | https://jhonnyvasquez240973-coder.github.io/cuenta-tu-historia/qr-cuenta-tu-historia.png (también en `.svg`) |
 | Panel de demostración | https://jhonnyvasquez240973-coder.github.io/cuenta-tu-historia/panel-historias.html |
 | Generador de QR | https://jhonnyvasquez240973-coder.github.io/cuenta-tu-historia/qr.html |
 
@@ -56,6 +57,8 @@ Formulario, QR y panel usan el mismo backend y la misma base de datos: lo que se
 - El diseño viene de `panel-para-revisar.html`. `panel.js` es código compilado: el original de React no está en este repositorio.
 
 ## Código QR
+
+Los QR y enlaces compartidos van sin `.html`: con esa terminación, un celular descargaba el formulario en vez de abrirlo.
 
 En `qr.html` escribe la campaña (opcional) y descarga PNG o SVG. También desde `backend/`: `npm run qr -- estreno-marzo`. La campaña viaja como `?campana=estreno-marzo` y queda guardada en cada historia.
 

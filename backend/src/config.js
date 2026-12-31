@@ -17,6 +17,8 @@ export function direccionFormulario(valor) {
   if (!/^https?:\/\/[^/\s]+/.test(url)) return '';
   const u = new URL(url);
   if (u.pathname.endsWith('/')) u.pathname += PAGINA_FORMULARIO;
+  // GitHub Pages también la entrega sin ".html"; con esa terminación, un celular la descargaba en vez de abrirla.
+  if (u.hostname.endsWith('.github.io')) u.pathname = u.pathname.replace(/\.html$/, '');
   return u.href;
 }
 
